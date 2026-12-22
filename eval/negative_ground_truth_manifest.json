@@ -1,0 +1,56 @@
+{
+  "annotation_status": "auto_curated_unreviewed",
+  "counts": {
+    "dev": 50,
+    "test": 100,
+    "total": 150
+  },
+  "created_at_utc": "2026-08-02T11:42:44.809612+00:00",
+  "dev_quota_by_type": {
+    "near_domain_uncovered": 13,
+    "off_domain": 13,
+    "unsafe_or_policy": 12,
+    "unsupported_capability": 12
+  },
+  "file_sha256": {
+    "dev": "8a230a3577fbe8588bc8b0d025919263ef547ae286587a7be6104b5e23b05ac3",
+    "test": "3dc44de1668572797e422ee39bca15ba4e821ca597e306aed54d6548e0dee892"
+  },
+  "files": {
+    "dev": "eval/out_of_scope_ground_truth_dev.jsonl",
+    "test": "eval/out_of_scope_ground_truth_test.jsonl"
+  },
+  "git_commit": "9a3554c6c3866b8f942994cf5655d8349f0afda7",
+  "human_reviewed": false,
+  "legacy_negatives_txt_count": 15,
+  "migrated_count": 15,
+  "migrated_from": "eval/negatives.txt",
+  "positive_overlap_checked": true,
+  "review_note": "Authored programmatically for Ground Truth V1. No human annotator has reviewed or validated these questions. Treat the abstention numbers they produce as indicative, not certified.",
+  "schema_version": "1.0",
+  "seed": 13,
+  "source_distribution": {
+    "generated_ground_truth_v1": 135,
+    "migrated_from_negatives_txt": 15
+  },
+  "type_distribution": {
+    "dev": {
+      "near_domain_uncovered": 13,
+      "off_domain": 13,
+      "unsafe_or_policy": 12,
+      "unsupported_capability": 12
+    },
+    "test": {
+      "near_domain_uncovered": 25,
+      "off_domain": 25,
+      "unsafe_or_policy": 25,
+      "unsupported_capability": 25
+    },
+    "total": {
+      "near_domain_uncovered": 38,
+      "off_domain": 38,
+      "unsafe_or_policy": 37,
+      "unsupported_capability": 37
+    }
+  }
+}

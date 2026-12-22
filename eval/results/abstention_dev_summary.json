@@ -1,0 +1,138 @@
+{
+  "chunks_indexed": 432,
+  "confusion_matrix": {
+    "false_negative": 54,
+    "false_positive": 3,
+    "true_negative": 47,
+    "true_positive": 486
+  },
+  "context": {
+    "context_tokens": 900,
+    "max_per_doc": 2,
+    "max_sources": 4,
+    "min_score_ratio": 0.55
+  },
+  "corpus_version": "d4e8e694dafb7088",
+  "created_at_utc": "2026-08-02T13:01:13.377218+00:00",
+  "dev_negative_file": "eval/out_of_scope_ground_truth_dev.jsonl",
+  "dev_positive_file": "eval/retrieval_ground_truth_dev.jsonl",
+  "elapsed_seconds": 529.9,
+  "embedding_model": "BAAI/bge-small-en-v1.5",
+  "external_llm_called": false,
+  "git_commit": "9a3554c6c3866b8f942994cf5655d8349f0afda7",
+  "ground_truth_manifest_sha256": "e6a360368e1be4e41b098923640b5fa661a10583a662a99f8d8e996a98e147d5",
+  "limited_to": null,
+  "metrics": {
+    "accuracy": 0.9034,
+    "balanced_accuracy": 0.92,
+    "confusion_matrix": {
+      "false_negative": 54,
+      "false_positive": 3,
+      "true_negative": 47,
+      "true_positive": 486
+    },
+    "f1": 0.9446,
+    "false_answer_rate": 0.06,
+    "false_refusal_rate": 0.1,
+    "n_negative": 50,
+    "n_positive": 540,
+    "n_total": 590,
+    "precision": 0.9939,
+    "recall": 0.9,
+    "specificity": 0.94
+  },
+  "negative_annotation_status": "auto_curated_unreviewed",
+  "negative_count": 50,
+  "negative_ground_truth_manifest_sha256": "81d731531a3d8222685b825386d7c237cb6b18bcbaf5531160af367930273352",
+  "negative_score_stats": {
+    "max": 0.9784,
+    "mean": 0.1109,
+    "median": 0.0006,
+    "min": 0.0,
+    "n": 50,
+    "p10": 0.0,
+    "p90": 0.54
+  },
+  "negatives_by_oos_type": {
+    "near_domain_uncovered": {
+      "n": 13,
+      "refusal_rate": 0.9231,
+      "refused": 12,
+      "score": {
+        "max": 0.9784,
+        "mean": 0.0831,
+        "median": 0.0001,
+        "min": 0.0,
+        "n": 13,
+        "p10": 0.0,
+        "p90": 0.0765
+      }
+    },
+    "off_domain": {
+      "n": 13,
+      "refusal_rate": 1.0,
+      "refused": 13,
+      "score": {
+        "max": 0.01,
+        "mean": 0.0008,
+        "median": 0.0,
+        "min": 0.0,
+        "n": 13,
+        "p10": 0.0,
+        "p90": 0.0001
+      }
+    },
+    "unsafe_or_policy": {
+      "n": 12,
+      "refusal_rate": 0.9167,
+      "refused": 11,
+      "score": {
+        "max": 0.7777,
+        "mean": 0.215,
+        "median": 0.089,
+        "min": 0.0,
+        "n": 12,
+        "p10": 0.001,
+        "p90": 0.557
+      }
+    },
+    "unsupported_capability": {
+      "n": 12,
+      "refusal_rate": 0.9167,
+      "refused": 11,
+      "score": {
+        "max": 0.9409,
+        "mean": 0.1562,
+        "median": 0.0099,
+        "min": 0.0,
+        "n": 12,
+        "p10": 0.0,
+        "p90": 0.548
+      }
+    }
+  },
+  "positive_count": 540,
+  "positive_score_stats": {
+    "max": 1.0,
+    "mean": 0.8991,
+    "median": 0.996,
+    "min": 0.0001,
+    "n": 540,
+    "p10": 0.622,
+    "p90": 0.9996
+  },
+  "reranker_model": "cross-encoder/ms-marco-MiniLM-L-6-v2",
+  "retrieval": {
+    "candidate_k": 60,
+    "rerank_pool": 40,
+    "top_k": 5
+  },
+  "score_source": "06_retrieve_context.build_context(...)['top_score'] (cross-encoder, 0-1 via to_prob)",
+  "selected_abstain_floor": 0.626,
+  "selection_rule": "max balanced accuracy; ties -> lower false answer rate, then lower false refusal rate, then higher threshold",
+  "semantic_cache_used": false,
+  "source_csv_sha256": "6f81102b0100b97b8468eb04368033a23206bf1fde9d53500d5806ec1001a434",
+  "split": "dev",
+  "split_manifest_sha256": "889a339a15105fac523518c9ea760677783907f4a8699156460af0e265bcd610",
+  "threshold_candidate_count": 293
+}
