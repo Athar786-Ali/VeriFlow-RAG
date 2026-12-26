@@ -51,22 +51,22 @@ def get_api_config():
     if groq_key:
         return (
             groq_key,
-            os.getenv("LLM_BASE_URL", GROQ_DEFAULT_BASE_URL),
-            os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile"),
-            os.getenv("GROQ_FAST_MODEL", "llama-3.1-8b-instant"),
+            _secret("LLM_BASE_URL") or GROQ_DEFAULT_BASE_URL,
+            _secret("GROQ_MODEL") or "llama-3.3-70b-versatile",
+            _secret("GROQ_FAST_MODEL") or "llama-3.1-8b-instant",
         )
     if gemini_key:
         return (
             gemini_key,
-            os.getenv("GEMINI_BASE_URL", GEMINI_DEFAULT_BASE_URL),
-            os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite"),
-            os.getenv("GEMINI_FAST_MODEL", "gemini-3.5-flash-lite"),
+            _secret("GEMINI_BASE_URL") or GEMINI_DEFAULT_BASE_URL,
+            _secret("GEMINI_MODEL") or "gemini-3.5-flash-lite",
+            _secret("GEMINI_FAST_MODEL") or "gemini-3.5-flash-lite",
         )
     return (
         "",
-        os.getenv("LLM_BASE_URL", GROQ_DEFAULT_BASE_URL),
-        os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile"),
-        os.getenv("GROQ_FAST_MODEL", "llama-3.1-8b-instant"),
+        _secret("LLM_BASE_URL") or GROQ_DEFAULT_BASE_URL,
+        _secret("GROQ_MODEL") or "llama-3.3-70b-versatile",
+        _secret("GROQ_FAST_MODEL") or "llama-3.1-8b-instant",
     )
 
 
@@ -94,23 +94,29 @@ def get_api_key():
     return get_api_config()[0]
 
 
-@lru_cache(maxsize=1)
+@lru_cache(maxsize=2)
+def _build_client(api_key, base_url):
+    return OpenAI(base_url=base_url, api_key=api_key)
+
+
 def get_client():
     key, base_url, _, _ = get_api_config()
     if not key:
         raise RuntimeError(
             "API key is missing. Set GEMINI_API_KEY or GROQ_API_KEY in .env "
             "(locally) or Settings -> Secrets (on Streamlit Cloud).")
-    return OpenAI(base_url=base_url, api_key=key)
+    return _build_client(key, base_url)
 
 
 def chat_json(messages, model=None, max_tokens=700, retries=3):
-    """Groq enforces per-minute request and token limits; a 429 is routine, not an error."""
+    """Groq and Gemini enforce per-minute limits; a 429 is routine, not an error."""
+    _, _, default_model, _ = get_api_config()
+    target_model = model or default_model
     last = None
     for attempt in range(retries):
         try:
             resp = get_client().chat.completions.create(
-                model=model or GROQ_MODEL, messages=messages, temperature=0,
+                model=target_model, messages=messages, temperature=0,
                 max_tokens=max_tokens, response_format={"type": "json_object"})
             return json.loads(resp.choices[0].message.content), dict(
                 prompt_tokens=resp.usage.prompt_tokens,

@@ -120,11 +120,12 @@ def condense(question, conversation):
     if not needs_rewrite(question, conversation):
         return question
     try:
+        _, _, _, fast_model = prompting.get_api_config()
         out, _ = prompting.chat_json(
             [{"role": "system", "content": REWRITE_PROMPT},
              {"role": "user", "content": f"History:\n{conversation.transcript()}\n\n"
                                          f"Latest message:\n{question}"}],
-            model=prompting.GROQ_FAST_MODEL, max_tokens=200)
+            model=fast_model, max_tokens=200)
         return str(out.get("standalone", "")).strip() or question
     except Exception:
         # A rewriter failure must degrade to the raw question, never break the turn.
