@@ -45,12 +45,16 @@ def main():
     step("2/5  checking .env")
     env = ROOT / ".env"
     if not env.exists():
-        print("No .env found. Copy .env.example to .env and paste your GROQ_API_KEY, "
-              "then run this again.")
+        print("No .env found. Copy .env.example to .env and paste your GEMINI_API_KEY "
+              "(or GROQ_API_KEY), then run this again.")
         sys.exit(1)
     body = env.read_text(encoding="utf-8")
-    if "GROQ_API_KEY=" not in body or not body.split("GROQ_API_KEY=")[1].splitlines()[0].strip():
-        print("GROQ_API_KEY is empty in .env. Fill it in and run this again.")
+    has_gemini = ("GEMINI_API_KEY=" in body
+                  and bool(body.split("GEMINI_API_KEY=")[1].splitlines()[0].strip()))
+    has_groq = ("GROQ_API_KEY=" in body
+                and bool(body.split("GROQ_API_KEY=")[1].splitlines()[0].strip()))
+    if not (has_gemini or has_groq):
+        print("Neither GEMINI_API_KEY nor GROQ_API_KEY is set in .env. Fill one in and run again.")
         sys.exit(1)
     print(".env has a key")
 
@@ -80,7 +84,8 @@ def main():
     print("\nTo reproduce the full evaluation:")
     print("   python eval/run_ground_truth_pipeline.py --all")
     print("\nTo deploy: commit everything INCLUDING chroma_db/, push to GitHub,")
-    print("then deploy on share.streamlit.io (branch 'main', secrets: GROQ_API_KEY + ABSTAIN_FLOOR).")
+    print("then deploy on share.streamlit.io or Hugging Face Spaces "
+          "(secrets: GEMINI_API_KEY or GROQ_API_KEY + ABSTAIN_FLOOR).")
 
 
 if __name__ == "__main__":

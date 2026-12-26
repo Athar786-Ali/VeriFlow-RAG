@@ -28,14 +28,54 @@ context_mod = import_module("06_retrieve_context")
 
 load_dotenv()
 
-GROQ_BASE_URL = os.getenv("LLM_BASE_URL", "https://api.groq.com/openai/v1")
-GROQ_MODEL = os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile")
-GROQ_FAST_MODEL = os.getenv("GROQ_FAST_MODEL", "llama-3.1-8b-instant")
+GROQ_DEFAULT_BASE_URL = "https://api.groq.com/openai/v1"
+GEMINI_DEFAULT_BASE_URL = "https://generativelanguage.googleapis.com/v1beta/openai/"
+
+
+def _secret(name):
+    value = os.getenv(name, "")
+    if not value:
+        try:  # Streamlit Cloud keeps secrets in st.secrets, not in a .env file
+            import streamlit as st
+
+            value = st.secrets.get(name, "")
+        except Exception:
+            value = ""
+    return value
+
+
+def get_api_config():
+    """Return (api_key, base_url, model, fast_model) for whichever provider key is set."""
+    groq_key = _secret("GROQ_API_KEY")
+    gemini_key = _secret("GEMINI_API_KEY")
+    if groq_key:
+        return (
+            groq_key,
+            os.getenv("LLM_BASE_URL", GROQ_DEFAULT_BASE_URL),
+            os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile"),
+            os.getenv("GROQ_FAST_MODEL", "llama-3.1-8b-instant"),
+        )
+    if gemini_key:
+        return (
+            gemini_key,
+            os.getenv("GEMINI_BASE_URL", GEMINI_DEFAULT_BASE_URL),
+            os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite"),
+            os.getenv("GEMINI_FAST_MODEL", "gemini-3.5-flash-lite"),
+        )
+    return (
+        "",
+        os.getenv("LLM_BASE_URL", GROQ_DEFAULT_BASE_URL),
+        os.getenv("GROQ_MODEL", "llama-3.3-70b-versatile"),
+        os.getenv("GROQ_FAST_MODEL", "llama-3.1-8b-instant"),
+    )
+
+
+_, GROQ_BASE_URL, GROQ_MODEL, GROQ_FAST_MODEL = get_api_config()
 
 # Set by calibrate.py. A hard-coded value lives on the reranker's output scale, so a model
 # swap or a library version that changes the activation turns this into "refuse everything"
 # or "answer everything" - with no exception raised either way.
-ABSTAIN_FLOOR = float(os.getenv("ABSTAIN_FLOOR", "0.30"))
+ABSTAIN_FLOOR = float(os.getenv("ABSTAIN_FLOOR") or _secret("ABSTAIN_FLOOR") or "0.30")
 
 SYSTEM_PROMPT = (
     "You are a customer-support assistant that answers strictly from supplied sources.\n"
@@ -51,25 +91,17 @@ SYSTEM_PROMPT = (
 
 
 def get_api_key():
-    key = os.getenv("GROQ_API_KEY", "")
-    if not key:
-        try:  # Streamlit Cloud keeps secrets in st.secrets, not in a .env file
-            import streamlit as st
-
-            key = st.secrets.get("GROQ_API_KEY", "")
-        except Exception:
-            key = ""
-    return key
+    return get_api_config()[0]
 
 
 @lru_cache(maxsize=1)
 def get_client():
-    key = get_api_key()
+    key, base_url, _, _ = get_api_config()
     if not key:
         raise RuntimeError(
-            "GROQ_API_KEY is missing. Locally: copy .env.example to .env and fill it in. "
-            "On Streamlit Cloud: Settings -> Secrets.")
-    return OpenAI(base_url=GROQ_BASE_URL, api_key=key)
+            "API key is missing. Set GEMINI_API_KEY or GROQ_API_KEY in .env "
+            "(locally) or Settings -> Secrets (on Streamlit Cloud).")
+    return OpenAI(base_url=base_url, api_key=key)
 
 
 def chat_json(messages, model=None, max_tokens=700, retries=3):

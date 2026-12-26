@@ -1,3 +1,13 @@
+---
+title: VeriFlow-RAG
+emoji: 💬
+colorFrom: blue
+colorTo: indigo
+sdk: streamlit
+app_file: streamlit_app.py
+pinned: false
+---
+
 # VeriFlow-RAG
 
 ### Evidence-grounded customer support powered by Hybrid RAG
@@ -398,12 +408,16 @@ Copy-Item .env.example .env
 cp .env.example .env
 ```
 
-Set your Groq API key inside `.env`:
+Set your Gemini API key (recommended) or Groq API key inside `.env`:
 
 ```env
-GROQ_API_KEY=your_groq_api_key
+GEMINI_API_KEY=your_gemini_api_key
+GEMINI_MODEL=gemini-3.5-flash-lite
+GEMINI_FAST_MODEL=gemini-3.5-flash-lite
 ABSTAIN_FLOOR=0.6260
 ```
+
+Alternatively, you can leave `GEMINI_API_KEY` empty and set `GROQ_API_KEY=your_groq_api_key`.
 
 Never commit `.env`.
 
@@ -421,7 +435,7 @@ Open:
 http://localhost:8501
 ```
 
-The live application requires a valid Groq API key for answer generation.
+The live application requires a valid Gemini or Groq API key for answer generation.
 
 Retrieval, Ground Truth evaluation, threshold calibration, and offline smoke testing do not require an external LLM call.
 
@@ -548,11 +562,16 @@ The raw dataset is not required for normal application startup when the current 
    streamlit_app.py
    ```
 
-5. Add the following secret in Streamlit Cloud:
+5. Add the following secrets in Streamlit Cloud (or Hugging Face Spaces → Settings → Variables and secrets):
 
    ```toml
-   GROQ_API_KEY = "your_groq_api_key"
+   GEMINI_API_KEY = "your_gemini_api_key"
+   GEMINI_MODEL = "gemini-3.5-flash-lite"
+   GEMINI_FAST_MODEL = "gemini-3.5-flash-lite"
+   ABSTAIN_FLOOR = "0.6260"
    ```
+
+   *(Alternatively, set `GROQ_API_KEY` instead of `GEMINI_API_KEY`.)*
 
 6. Deploy the application.
 
