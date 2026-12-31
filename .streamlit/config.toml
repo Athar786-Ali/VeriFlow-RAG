@@ -6,8 +6,8 @@
 base = "light"
 primaryColor = "#2F6FED"
 backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#F4F6FB"
-textColor = "#1B2333"
+secondaryBackgroundColor = "#F4F7FB"
+textColor = "#0F172A"
 font = "sans serif"
 
 [browser]

@@ -76,7 +76,7 @@ assistant_mod = import_module("09_assistant")
 
 # --------------------------------------------------------------------------- assets
 @st.cache_data(show_spinner=False)
-def _read_asset(path, _mtime):
+def _read_asset(path, mtime):
     """Cached on (path, mtime): editing an asset invalidates it without a manual cache
     clear, while a deployed app still reads each file exactly once."""
     try:
@@ -174,32 +174,52 @@ def render_header():
     st.html(
         f"""
         <div class="sf-header">
-          <div class="sf-header__logo">{logo_img("sf-header__mark")}</div>
-          <div class="sf-header__text">
-            <div class="sf-header__name">{esc(APP_NAME)}</div>
-            <div class="sf-header__tagline">{esc(APP_TAGLINE)}</div>
+          <div class="sf-header__top">
+            <div class="sf-header__left">
+              <div class="sf-header__logo">{logo_img("sf-header__mark")}</div>
+              <div class="sf-header__text">
+                <div class="sf-header__name">{esc(APP_NAME)}</div>
+                <div class="sf-header__tagline">{esc(APP_TAGLINE)}</div>
+              </div>
+            </div>
+            <div class="sf-status-badge">
+              <span class="sf-status-dot"></span>
+              <span>Grounded Mode</span>
+            </div>
           </div>
+          <div class="sf-subtitle">{esc(APP_DESCRIPTION)}</div>
         </div>
         """
     )
-    st.html(f'<div class="sf-subtitle">{esc(APP_DESCRIPTION)}</div>')
 
 
 def render_welcome(overview):
-    topics = "".join(f'<span class="sf-topic">{esc(t)}</span>' for t in overview["titles"][:14])
-    more = len(overview["titles"]) - 14
+    topics = "".join(f'<span class="sf-topic">{esc(t)}</span>' for t in overview["titles"][:10])
+    more = len(overview["titles"]) - 10
     if more > 0:
-        topics += f'<span class="sf-topic">+{more} more</span>'
+        topics += f'<span class="sf-topic sf-topic--more">+{more} more</span>'
+    topics_block = (
+        f'<div class="sf-topics-label">Indexed topics</div>'
+        f'<div class="sf-topics">{topics}</div>'
+        if topics
+        else ""
+    )
     st.html(
         f"""
         <div class="sf-welcome">
+          <div class="sf-welcome__kicker">Evidence-first support</div>
           <div class="sf-welcome__title">Ask anything about your support documentation</div>
           <div class="sf-welcome__body">
             Answers are written only from the indexed documentation, with the exact sources
             shown underneath. If the answer is not in the documentation, this assistant says
             so instead of guessing.
           </div>
-          <div class="sf-topics">{topics}</div>
+          <div class="sf-features">
+            <span class="sf-feature"><span class="sf-feature__dot"></span>Hybrid Retrieval</span>
+            <span class="sf-feature"><span class="sf-feature__dot"></span>Verified Citations</span>
+            <span class="sf-feature"><span class="sf-feature__dot"></span>Safe Abstention</span>
+          </div>
+          {topics_block}
         </div>
         """
     )
@@ -257,22 +277,43 @@ def render_sources(sources, key_prefix):
         return
     label = f"Sources ({len(sources)})"
     with st.expander(label, expanded=False):
+        cards = []
         for position, source in enumerate(sources, start=1):
+            source_id = source.get("id", position)
             title = source.get("title", "")
             section = source.get("section", "")
-            heading = " · ".join(part for part in (f"Source {source.get('id', position)}",
-                                                   title, section) if part)
-            st.markdown(f"**{heading}**")
-            meta_bits = []
+            meta_chips = []
             if source.get("score") is not None:
-                meta_bits.append(f"relevance {source['score']}")
+                rel_label = f"relevance {source['score']}"
+                meta_chips.append(
+                    f'<span class="sf-source-meta__chip">{esc(rel_label)}</span>'
+                )
             if source.get("date"):
-                meta_bits.append(f"effective {source['date']}")
-            if meta_bits:
-                st.html(f'<div class="sf-source-meta">{esc(" · ".join(meta_bits))}</div>')
-            st.html(f'<div class="sf-source-text">{esc(source.get("chunk_text", ""))}</div>')
-            if position < len(sources):
-                st.divider()
+                date_label = f"effective {source['date']}"
+                meta_chips.append(
+                    f'<span class="sf-source-meta__chip">{esc(date_label)}</span>'
+                )
+            section_html = (
+                f'<span class="sf-source-section">· {esc(section)}</span>' if section else ""
+            )
+            title_html = f'<span class="sf-source-title">{esc(title)}</span>' if title else ""
+            meta_html = f'<div class="sf-source-meta">{"".join(meta_chips)}</div>' if meta_chips else ""
+            cards.append(
+                f"""
+                <div class="sf-source-card">
+                  <div class="sf-source-head">
+                    <div class="sf-source-title-wrap">
+                      <span class="sf-source-badge">{esc(f"Source {source_id}")}</span>
+                      {title_html}
+                      {section_html}
+                    </div>
+                    {meta_html}
+                  </div>
+                  <div class="sf-source-text">{esc(source.get("chunk_text", ""))}</div>
+                </div>
+                """
+            )
+        st.html("".join(cards))
 
 
 def render_assistant_record(record, index, is_last):
@@ -293,7 +334,14 @@ def render_assistant_record(record, index, is_last):
     standalone = record.get("standalone")
     question = record.get("question")
     if standalone and question and standalone != question:
-        st.caption(f"Searched for: *{standalone}*")
+        st.html(
+            f"""
+            <div class="sf-rewritten">
+              <span class="sf-rewritten__label">Searched for:</span>
+              <span><em>{esc(standalone)}</em></span>
+            </div>
+            """
+        )
 
     st.html(diagnostic_pills(record))
     render_sources(record.get("sources", []), f"msg{index}")
@@ -317,30 +365,41 @@ def render_sidebar(assistant, overview):
             f"""
             <div class="sf-side-brand">
               {logo_img("sf-side-brand__mark")}
-              <div class="sf-side-brand__name">{esc(APP_NAME)}</div>
+              <div class="sf-side-brand__text">
+                <div class="sf-side-brand__name">{esc(APP_NAME)}</div>
+                <div class="sf-side-brand__sub">Support Console</div>
+              </div>
             </div>
             """
         )
 
-        st.subheader("Knowledge base")
-        left, right = st.columns(2)
+        st.html('<div class="sf-side-section">Knowledge base</div>')
+        left, right = st.columns(2, gap="small")
         left.metric("Documents", overview["document_count"])
         right.metric("Chunks", overview["chunk_count"])
         st.html(
             f"""
-            <div class="sf-kv"><span>Corpus version</span>
-              <code>{esc(assistant.index.version)}</code></div>
-            <div class="sf-kv"><span>Categories</span>
-              <span>{esc(len(overview["categories"]))}</span></div>
+            <div class="sf-kv-list">
+              <div class="sf-kv">
+                <span class="sf-kv__label">Corpus version</span>
+                <code>{esc(assistant.index.version)}</code>
+              </div>
+              <div class="sf-kv">
+                <span class="sf-kv__label">Categories</span>
+                <span class="sf-kv__value">{esc(len(overview["categories"]))}</span>
+              </div>
+            </div>
             """
         )
         if overview["titles"]:
-            with st.expander("Topics covered"):
-                for title in overview["titles"]:
-                    st.write(f"- {title}")
+            with st.expander(f"Topics covered ({len(overview['titles'])})"):
+                items = "".join(
+                    f'<div class="sf-topic-list__item">{esc(title)}</div>'
+                    for title in overview["titles"]
+                )
+                st.html(f'<div class="sf-topic-list">{items}</div>')
 
-        st.divider()
-        st.subheader("Answer cache")
+        st.html('<div class="sf-side-section sf-side-section--sep">Answer cache</div>')
         try:
             stats = assistant.cache.stats()
         except Exception:  # noqa: BLE001
@@ -349,7 +408,7 @@ def render_sidebar(assistant, overview):
         if stats is None:
             st.caption("Cache statistics are unavailable.")
         else:
-            left, right = st.columns(2)
+            left, right = st.columns(2, gap="small")
             left.metric("Live", stats.get("live", 0))
             right.metric("Stale", stats.get("stale", 0))
             if stats.get("stale"):
@@ -367,9 +426,11 @@ def render_sidebar(assistant, overview):
             help="Repeated questions return the stored answer instead of calling the model, "
                  "so the same question always gets the same wording.")
 
-        st.divider()
-        st.subheader("Conversation")
-        st.caption(f"{len(st.session_state.messages)} message(s) in this session.")
+        st.html('<div class="sf-side-section sf-side-section--sep">Conversation</div>')
+        count = len(st.session_state.messages)
+        st.html(
+            f'<div class="sf-side-caption">{count} message(s) in this session.</div>'
+        )
         if st.button("Clear conversation", use_container_width=True):
             assistant.reset_session(SESSION)
             st.session_state.messages = []
@@ -419,8 +480,10 @@ def main():
             st.session_state.pending_question = clicked
             st.rerun()
 
+    assistant_avatar = str(_logo_file) if _logo_file.exists() else None
     for position, message in enumerate(st.session_state.messages):
-        with st.chat_message(message["role"]):
+        avatar = assistant_avatar if message["role"] == "assistant" else None
+        with st.chat_message(message["role"], avatar=avatar):
             if message["role"] == "user":
                 st.markdown(message["content"])
             else:
@@ -439,7 +502,7 @@ def main():
     with st.chat_message("user"):
         st.markdown(question)
 
-    with st.chat_message("assistant"):
+    with st.chat_message("assistant", avatar=assistant_avatar):
         with st.spinner("Searching the documentation…"):
             try:
                 result = assistant.ask(question, session_id=SESSION, use_cache=use_cache)
